@@ -1,49 +1,23 @@
-"""
-app/api/routes/users.py
-
-WRITE-ONLY routes for user profile management.
-All business logic is delegated to UserService.
-
-NOTE: No GET endpoints — frontend reads user profile directly from Firestore
-via real-time listeners (onSnapshot).
-"""
-
-from fastapi import APIRouter, Depends, status
-
+from fastapi import APIRouter, Depends, HTTPException
 from app.core.security import get_current_user
-from app.schemas.base import IDResponse, StatusResponse
-from app.schemas.user import UserUpdate
+from app.models.user import User
+from app.schemas.user import UserOut, UserUpdate
+from app.services.user_service import user_service
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter()
 
-# ❌ NO GET endpoints — frontend reads via Firestore onSnapshot
+@router.get("/me", response_model=UserOut)
+async def get_my_profile(current_user: User = Depends(get_current_user)):
+    """Lấy thông tin cá nhân của bản thân qua Token"""
+    return current_user
 
-
-@router.post("/me", response_model=IDResponse, status_code=status.HTTP_201_CREATED)
-def ensure_user(current_user: dict = Depends(get_current_user)):
-    """
-    Ensure the authenticated user has a Firestore profile (upsert).
-    Called once on first login. Frontend reads the profile via Firestore real-time.
-    """
-    from app.services.user_service import UserService
-    user = UserService.get_or_create(current_user)
-    return IDResponse(id=user.id)
-
-
-@router.patch("/me", response_model=StatusResponse)
-def update_me(
-    payload: UserUpdate,
-    current_user: dict = Depends(get_current_user),
+@router.patch("/me", response_model=UserOut)
+async def update_my_profile(
+    user_update: UserUpdate,
+    current_user: User = Depends(get_current_user)
 ):
-    """Update the authenticated user's profile."""
-    from app.services.user_service import UserService
-    UserService.update(current_user["uid"], payload)
-    return StatusResponse(status="updated", message="Profile updated successfully.")
-
-
-@router.delete("/me", response_model=StatusResponse, status_code=status.HTTP_200_OK)
-def delete_me(current_user: dict = Depends(get_current_user)):
-    """Soft-delete the authenticated user's account."""
-    from app.services.user_service import UserService
-    UserService.soft_delete(current_user["uid"])
-    return StatusResponse(status="deleted", message="Account deactivated successfully.")
+    """Cập nhật thông tin cấu hình cá nhân"""
+    updated_user = await user_service.update_user(current_user.uid, user_update)
+    if not updated_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return updated_user

@@ -1,33 +1,27 @@
-import os
 import firebase_admin
-from firebase_admin import credentials, firestore
-import firedantic
+from firebase_admin import credentials
+from firedantic import configure
+from app.core.config import get_settings
+import os
 
-from app.core.config import settings
+settings = get_settings()
 
 def init_firebase():
-    """
-    Initializes the Firebase Admin SDK and configures Firedantic.
-    """
-    # Prefer Application Default Credentials if file doesn't exist
-    if os.path.exists(settings.firebase_credentials_path):
-        cred = credentials.Certificate(settings.firebase_credentials_path)
-    else:
-        # Fallback to default credentials (useful for Cloud Run / GCP)
-        cred = credentials.ApplicationDefault()
-    
-    # Initialize the app if it hasn't been initialized yet
-    try:
-        firebase_app = firebase_admin.get_app()
-    except ValueError:
-        firebase_app = firebase_admin.initialize_app(cred, {
-            'storageBucket': settings.firebase_storage_bucket
-        })
-
-    # Initialize Firestore client
-    db = firestore.client(app=firebase_app)
-    
-    # Configure Firedantic to use the db client
-    firedantic.configure(db)
-    
-    return db
+    """Initialize Firebase Admin SDK and configure Firedantic."""
+    # Tránh khởi tạo nhiều lần khi dùng hot-reload
+    if not firebase_admin._apps:
+        # Nếu đang chạy test hoặc k có cấu hình thì dùng ứng dụng mock hoặc bỏ qua init để ko bị crash khi import
+        cred_path = settings.FIREBASE_CREDENTIALS_PATH
+        if cred_path and os.path.exists(cred_path):
+            cred = credentials.Certificate(cred_path)
+            
+            # Cấu hình tuỳ chọn storage_bucket nếu cần Storage
+            options = {}
+            if settings.FIREBASE_STORAGE_BUCKET:
+                options["storageBucket"] = settings.FIREBASE_STORAGE_BUCKET
+                
+            firebase_app = firebase_admin.initialize_app(cred, options)
+            db = firebase_admin.firestore.client()
+            configure(db, prefix="") # prefix="" có thể tùy chỉnh
+        else:
+            print("WARNING: FIREBASE_CREDENTIALS_PATH không tồn tại hoặc không hợp lệ. Khởi tạo Database sẽ bị lỗi ở môi trường thực tế.")

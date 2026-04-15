@@ -3,7 +3,7 @@
 **Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
 **Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
 
-**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/plan-template.md` for the execution workflow.
+**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary
 
@@ -22,7 +22,7 @@
 **Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
 **Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
 **Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]  
+**Project Type**: [single/web/mobile - determines source structure]  
 **Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
 **Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
 **Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
@@ -31,7 +31,15 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] **Spec-Driven**: Does this feature begin with a clear, approved specification?
+- [ ] **I. Firestore Real-time First**: Does the frontend read directly from Firestore via real-time listeners instead of fetching via backend?
+- [ ] **II. No GET APIs**: Does the backend strictly handle write operations (POST, PATCH, DELETE) without exposing any GET endpoints?
+- [ ] **III. Virtual Employee Alignment**: Does the design integrate smoothly into the conversational feed for the target Agent (Chat, Voice, Analyst, Growth)?
+- [ ] **IV. Agent-First Design**: Does the UX minimize forms and data-entry? Can a non-technical shop owner use it without training?
+- [ ] **V. Graph RAG**: Do agents retrieve knowledge from the Knowledge Graph via Graph RAG? Are hallucination safeguards in place?
+- [ ] **VI. Cost-Optimized**: Does the architecture use tiered LLM models, caching, and serverless infrastructure to minimize cost?
+- [ ] **VII. Test Coverage ≥ 70%**: Does the plan include sufficient test tasks to maintain ≥ 70% automated coverage?
+- [ ] **VIII. Stitch Frontend Design**: Does the plan ensure that frontend UI design and modifications are conducted via the Stitch MCP tool before implementation?
 
 ## Project Structure
 

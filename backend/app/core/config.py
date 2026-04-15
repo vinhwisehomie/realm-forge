@@ -1,20 +1,27 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings
+from functools import lru_cache
 
 class Settings(BaseSettings):
-    app_name: str = "Flae Agent Backend"
-    environment: str = "development"
+    """Application settings."""
+    APP_NAME: str = "RealmForge API"
+    ENVIRONMENT: str = "development"
     
     # Firebase
-    firebase_credentials_path: str = "credentials.json"
-    firebase_storage_bucket: str = "your-project.appspot.com"
+    FIREBASE_CREDENTIALS_PATH: str
+    FIREBASE_STORAGE_BUCKET: str = ""
     
-    # Redis / Celery
-    redis_url: str = "redis://localhost:6379/0"
+    # Redis & Celery
+    REDIS_URL: str = "redis://localhost:6379/0"
+    
+    # LLM
+    GOOGLE_API_KEY: str = ""
+    
+    API_V1_STR: str = "/api/v1"
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore"
-    )
+    class Config:
+        env_file = ".env"
+        extra = "ignore"
 
-settings = Settings()
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()

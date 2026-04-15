@@ -19,7 +19,7 @@ RealmForge là một **AI Text Adventure** nơi người chơi bước vào các
 | **Thế giới từ tiểu thuyết** | 5 thế giới dựng sẵn từ tác phẩm public domain, graph database riêng cho từng tác phẩm |
 | **Dual Graph Architecture** | 2 database đồ thị tách biệt: Canon Graph (tác phẩm gốc) + Player Graph (trải nghiệm người chơi) |
 | **8 AI Agents chuyên biệt** | Mỗi agent đảm nhiệm một khía cạnh: kể chuyện, nhập vai NPC, mô phỏng thế giới... |
-| **Cơ chế Trọng Sinh** | Tối đa 1 lần hồi quy — quay về cùng thế giới với toàn bộ trí nhớ/kỹ năng |
+| **Cơ chế Trọng Sinh** | Tạm thời loại bỏ (tính năng này sẽ được cài đặt từ lúc nhân vật khởi đầu không tự động sinh ra) |
 | **5 Entry Modes** | Xuyên Không, Chuyển Sinh, Nhập Xác, Nhập Vai, Đọc Giả Nhập Thế |
 | **Chronicle Marketplace** | Mỗi game = 1 cuốn tiểu thuyết dài, có thể bán cho người đọc khác |
 | **Custom World Builder** | Người chơi tự tạo thế giới riêng (tốn nhiều credit hơn) |
@@ -40,12 +40,12 @@ RealmForge là một **AI Text Adventure** nơi người chơi bước vào các
 
 | # | Nguyên tắc | Chi tiết |
 |---|------------|----------|
-| 1 | **Game 200+ lượt/kiếp** | Tối đa ~400 lượt (2 kiếp × 200+) |
+| 1 | **Game 200+ lượt** | Tối đa ~200+ lượt (1 kiếp, tạm bỏ Trọng Sinh) |
 | 2 | **Player hoàn toàn tự do** | 3 gợi ý + tự nhập hành động bất kỳ |
-| 3 | **Ending: Good vs Bad** | Dựa trên Karma Ledger đa chiều, 4 loại ending (2×2 matrix) |
+| 3 | **Ending: Good vs Bad** | Dựa trên Karma Ledger đa chiều quyết định Ending |
 | 4 | **Beats do LLM generate** | Mỗi player nhận Beats khác nhau — trải nghiệm duy nhất |
 | 5 | **Director tự quyết Tension** | Autonomous Pacing Engine, không cần can thiệp ngoài |
-| 6 | **Tối đa 1 lần Trọng Sinh** | Full memory + full skills + full causal knowledge |
+| 6 | **(Tạm bỏ Trọng Sinh)** | Nhân vật chơi duy nhất 1 lần, không tự động sinh ra/hồi quy |
 | 7 | **Chronicle: Đọc trả phí** | Player stories → tiểu thuyết → marketplace |
 | 8 | **Dual Graph Database** | Canon Graph (read-only, tác phẩm gốc) + Player Graph (mutable, game state) |
 | 9 | **5 Official Worlds** | Chỉ dùng tác phẩm public domain |
@@ -429,41 +429,23 @@ Game Loop (200+ lượt)
 
 > Chi tiết: xem `agent-docs/`
 
-### 7.1 Cấu Trúc 5 Hồi × 2 Kiếp
+### 7.1 Cấu Trúc 5 Hồi × 1 Kiếp (Tạm bỏ Trọng Sinh)
 
 ```
-KIẾP 1 — "Kiếp Nguyên Thủy" (~200 lượt)
+KIẾP 1 — (~200 lượt)
   ACT I  → Gieo Mầm       (1-40)       Tension: 0.0-0.3
   ACT II → Sóng Ngầm       (41-90)      Tension: 0.2-0.6
   ACT III→ Bước Ngoặt      (91-130)     Tension: 0.5-0.8
   ACT IV → Bão Tố          (131-180)    Tension: 0.6-0.9
   ACT V  → Phán Quyết      (181-210+)   Tension: 0.8-1.0
-  → 💀 Bad Ending / Chết
-
-  ──── 🔄 TRỌNG SINH (Quay về Lượt 1, cùng thế giới) ────
-
-KIẾP 2 — "Kiếp Hồi Quy" (~200 lượt)
-  ACT I' → Tái Sinh         (1'-40')    Tension: 0.2
-  ACT II'→ Phân Kỳ          (41'-90')   Tension: 0.3-0.6
-  ACT III'→ Butterfly Storm (91'-130')  Tension: 0.5-0.8
-  ACT IV'→ Cơn Bão Cuối    (131'-180') Tension: 0.7-0.9
-  ACT V' → Phán Quyết Cuối (181'-210+) Tension: 0.9-1.0
-  → 👑 Good Ending HOẶC 💀 Bad Ending (VĨNH VIỄN)
+  → 👑 Good Ending HOẶC 💀 Bad Ending
+  
+  *(Tính năng TRỌNG SINH / KIẾP 2 tạm thời bị loại bỏ ở phiên bản hiện tại)*
 ```
 
-### 7.2 Ending Matrix 2×2
+### 7.2 Ending Matrix
 
-```
-                    KIẾP 2 KARMA
-               BAD (-100→-30)    │   GOOD (+30→+100)
-           ┌─────────────────────┼───────────────────────┐
-  KIẾP 1   │   💀 "VĨNH ĐỌA"    │   🌅 "CỨU CHUỘC"     │
-  BAD      │   Không thay đổi    │   Redemption Arc      │
-           ├─────────────────────┼───────────────────────┤
-  KIẾP 1   │   🌑 "SA NGỤC"      │   👑 "THIÊN MỆNH"    │
-  GOOD     │   Fall from grace   │   True Good Ending    │
-           └─────────────────────┴───────────────────────┘
-```
+*(Thay vì Ma trận 2x2 đa kiếp, MVP hiện tại chỉ sử dụng hệ thống Ending dựa trên tổng kết Karma của 1 kiếp duy nhất)*
 
 ### 7.3 Hệ Thống Chính
 
@@ -540,10 +522,8 @@ Game End → Thu thập narration → Scene Segmentation → Chapter Assembly
 - [x] Dual Graph Architecture (Canon + Player)
 - [x] 8 Agents hoàn chỉnh
 - [x] 5 Entry Modes
-- [x] Cấu trúc 5 Hồi × 2 Kiếp
-- [x] Rebirth Protocol (max 1 lần)
+- [x] Cấu trúc 5 Hồi (1 Kiếp)
 - [x] Karma Ledger 5 chiều
-- [x] Ending Matrix 2×2
 - [x] Beat Forge procedural
 - [x] Autonomous Pacing Engine
 - [x] Chronicle Export (Markdown/PDF)
@@ -552,6 +532,8 @@ Game End → Thu thập narration → Scene Segmentation → Chapter Assembly
 
 ### Ngoài Scope (Post-MVP)
 
+- [ ] Rebirth Protocol (max 1 lần) & Cấu trúc 2 Kiếp (Tạm bỏ)
+- [ ] Ending Matrix 2×2
 - [ ] Cross-World Multiverse (nhảy giữa các thế giới)
 - [ ] Custom World Builder (cho users)
 - [ ] Community World Marketplace
