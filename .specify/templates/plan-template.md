@@ -32,14 +32,11 @@
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
 - [ ] **Spec-Driven**: Does this feature begin with a clear, approved specification?
-- [ ] **I. Firestore Real-time First**: Does the frontend read directly from Firestore via real-time listeners instead of fetching via backend?
-- [ ] **II. No GET APIs**: Does the backend strictly handle write operations (POST, PATCH, DELETE) without exposing any GET endpoints?
-- [ ] **III. Virtual Employee Alignment**: Does the design integrate smoothly into the conversational feed for the target Agent (Chat, Voice, Analyst, Growth)?
-- [ ] **IV. Agent-First Design**: Does the UX minimize forms and data-entry? Can a non-technical shop owner use it without training?
-- [ ] **V. Graph RAG**: Do agents retrieve knowledge from the Knowledge Graph via Graph RAG? Are hallucination safeguards in place?
-- [ ] **VI. Cost-Optimized**: Does the architecture use tiered LLM models, caching, and serverless infrastructure to minimize cost?
-- [ ] **VII. Test Coverage ≥ 70%**: Does the plan include sufficient test tasks to maintain ≥ 70% automated coverage?
-- [ ] **VIII. Stitch Frontend Design**: Does the plan ensure that frontend UI design and modifications are conducted via the Stitch MCP tool before implementation?
+- [ ] **I. AI-Native Story Experience First**: Does this feature enhance the immersive text game and story engine logic? Are lasting traces left on the story world?
+- [ ] **II. Direct Firestore Reads**: Does the frontend read directly from Firestore? Are there any forbidden GET APIs proposed in the backend?
+- [ ] **III. Clean Code Standards**: Is the proposed architecture simple, clean, and maintainable?
+- [ ] **IV. Strict Test Coverage**: Does the plan include sufficient test tasks to maintain >75% test coverage?
+- [ ] **V. Tech Stack Exclusivity**: Are we strictly using Angular, Tailwind, FastAPI, LangGraph, LangChain, Celery, Redis, and Firebase?
 
 ## Project Structure
 

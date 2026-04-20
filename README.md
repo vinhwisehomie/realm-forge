@@ -37,6 +37,7 @@ Mỗi phiên chơi (session) không chỉ là một game để giải trí, mà 
 
 ### Backend
 - **API Framework:** FastAPI (Python)
+- **Agents/Workflows:** LangChain, LangGraph
 - **Background Tasks:** Celery
 - **Package Management & Tooling:** `uv`
 
@@ -48,6 +49,101 @@ Mỗi phiên chơi (session) không chỉ là một game để giải trí, mà 
 ### Hạ Tầng (Infrastructure)
 - **Deployment & Orchestration:** Docker & Docker Compose
 - **Web Server:** Nginx
+
+---
+
+## 🐳 Chạy Project với Docker Compose
+
+### Yêu Cầu (Prerequisites)
+
+Đảm bảo máy đã cài đặt:
+
+- [Docker](https://www.docker.com/get-started) >= 24.x
+- [Docker Compose](https://docs.docker.com/compose/install/) >= 2.x (đã tích hợp trong Docker Desktop)
+
+---
+
+### ⚙️ Cấu Hình Môi Trường
+
+Trước khi chạy, tạo file `.env` trong thư mục `backend/`:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Sau đó chỉnh sửa `backend/.env` với các giá trị phù hợp (API keys, credentials, v.v.).
+
+> **Lưu ý:** File `.env` đã có sẵn trong `.gitignore` — **không được commit file này lên Git**.
+
+---
+
+### 🚀 Khởi Động Toàn Bộ Project
+
+Chạy tất cả các service (backend, worker, frontend, redis, firebase-emulator) bằng lệnh:
+
+```bash
+docker compose up --build
+```
+
+Hoặc chạy ở chế độ **detached** (chạy nền):
+
+```bash
+docker compose up --build -d
+```
+
+---
+
+### 🌐 Các Service & Cổng Truy Cập
+
+| Service               | URL                                      | Mô Tả                          |
+| --------------------- | ---------------------------------------- | ------------------------------ |
+| **Frontend**          | http://localhost:4200                    | Giao diện Angular              |
+| **Backend API**       | http://localhost:8000                    | FastAPI REST API               |
+| **API Docs (Swagger)**| http://localhost:8000/docs               | Tài liệu API tương tác         |
+| **Redis**             | `localhost:6379`                         | Message broker & cache         |
+| **Firebase Emulator** | http://localhost:4000                    | Emulator Hub UI                |
+| **Firestore Emulator**| `localhost:8080`                         | Firestore local                |
+| **Auth Emulator**     | `localhost:9099`                         | Firebase Auth local            |
+
+---
+
+### 🛠️ Các Lệnh Docker Compose Thường Dùng
+
+```bash
+# Xem logs của tất cả service
+docker compose logs -f
+
+# Xem logs của một service cụ thể
+docker compose logs -f backend-api
+docker compose logs -f backend-worker
+docker compose logs -f frontend
+
+# Dừng tất cả service (giữ lại volumes)
+docker compose stop
+
+# Dừng và xóa toàn bộ containers
+docker compose down
+
+# Dừng và xóa cả volumes (reset dữ liệu)
+docker compose down -v
+
+# Rebuild image của một service sau khi thay đổi code
+docker compose up --build backend-api
+
+# Chạy lệnh bên trong container backend
+docker compose exec backend-api bash
+```
+
+---
+
+### 🔄 Luồng Phát Triển (Development Flow)
+
+Các thư mục được **mount trực tiếp** vào container, nên mọi thay đổi code sẽ được áp dụng ngay lập tức:
+
+- `./backend` → `/app` trong `backend-api` và `backend-worker` (hot-reload qua `uvicorn --reload`)
+- `./frontend` → `/app` trong `frontend`
+
+> Không cần rebuild container mỗi lần thay đổi code trong quá trình phát triển.
 
 ---
 
