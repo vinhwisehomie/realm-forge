@@ -1,0 +1,9 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "world_extraction": "./app/agents/world_extraction/studio_entrypoint.py:graph"
+  },
+  "env": ".env",
+  "python_version": "3.12",
+  "dockerfile_lines": []
+}
